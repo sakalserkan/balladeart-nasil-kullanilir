@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Nasıl Kullanılır</title>
+
+  <!-- Plyr CDN -->
+  <link rel="stylesheet" href="https://cdn.plyr.io/3.7.8/plyr.css" />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #0a0a0f;
+      --surface:   #13131a;
+      --border:    #1e1e2e;
+      --accent:    #6c63ff;
+      --accent2:   #ff6584;
+      --text:      #e8e8f0;
+      --muted:     #6b6b80;
+      --plyr-color-main: #6c63ff;
+    }
+
+    html, body {
+      height: 100%;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 2rem 1rem;
+      overflow-x: hidden;
+    }
+
+    /* ── Noise overlay ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      background-size: 200px 200px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── Glow blobs ── */
+    .blob {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(120px);
+      opacity: 0.18;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .blob-1 { width: 500px; height: 500px; background: var(--accent);  top: -100px; left: -150px; }
+    .blob-2 { width: 400px; height: 400px; background: var(--accent2); bottom: -80px; right: -100px; }
+
+    /* ── Card ── */
+    .card {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 860px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 2.5rem 2.5rem 2rem;
+      box-shadow:
+        0 0 0 1px rgba(108,99,255,.08),
+        0 40px 80px rgba(0,0,0,.6);
+      animation: fadeUp .6s ease both;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(28px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── Header ── */
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.8rem;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: .45rem;
+      background: rgba(108,99,255,.15);
+      border: 1px solid rgba(108,99,255,.3);
+      color: #a89cff;
+      font-size: .72rem;
+      font-weight: 500;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      padding: .3rem .75rem;
+      border-radius: 99px;
+    }
+    .badge::before {
+      content: '';
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: #6c63ff;
+      box-shadow: 0 0 6px #6c63ff;
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%,100% { opacity: 1; } 50% { opacity: .3; }
+    }
+
+    h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(1.6rem, 4vw, 2.4rem);
+      font-weight: 800;
+      letter-spacing: -.02em;
+      line-height: 1.1;
+      background: linear-gradient(120deg, #fff 30%, #a89cff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: .9rem;
+      margin-top: .3rem;
+      font-weight: 300;
+    }
+
+    /* ── Player wrapper ── */
+    .player-wrap {
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow:
+        0 0 0 1px var(--border),
+        0 24px 48px rgba(0,0,0,.5);
+    }
+
+    /* ── Plyr overrides ── */
+    .plyr {
+      --plyr-font-family: 'DM Sans', sans-serif;
+      --plyr-range-fill-background: var(--accent);
+      --plyr-video-control-color: #fff;
+      --plyr-video-control-color-hover: var(--accent);
+      --plyr-video-progress-buffered-background: rgba(255,255,255,.12);
+      border-radius: 14px;
+    }
+
+    .plyr--video .plyr__controls {
+      background: linear-gradient(transparent, rgba(0,0,0,.85));
+      padding: 1.2rem 1rem .8rem;
+    }
+
+    .plyr__control--overlaid {
+      background: rgba(108,99,255,.85) !important;
+      box-shadow: 0 0 24px rgba(108,99,255,.6) !important;
+    }
+    .plyr__control--overlaid:hover {
+      background: var(--accent) !important;
+    }
+
+    /* ── Footer ── */
+    .footer {
+      margin-top: 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: .8rem;
+    }
+
+    .meta {
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+      color: var(--muted);
+      font-size: .8rem;
+    }
+    .meta svg { opacity: .5; flex-shrink: 0; }
+
+    .powered {
+      font-size: .75rem;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: .4rem;
+    }
+    .powered a {
+      color: #a89cff;
+      text-decoration: none;
+      border-bottom: 1px solid rgba(168,156,255,.3);
+      transition: color .2s;
+    }
+    .powered a:hover { color: #fff; }
+
+    @media (max-width: 520px) {
+      .card { padding: 1.5rem 1.2rem 1.2rem; }
+      .footer { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Background blobs -->
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+
+  <div class="card">
+    <div class="header">
+      <div>
+        <div class="badge">Video Rehber</div>
+        <h1>Nasıl Kullanılır?</h1>
+        <p class="subtitle">Adım adım kullanım kılavuzu</p>
+      </div>
+    </div>
+
+    <div class="player-wrap">
+      <video
+        id="player"
+        playsinline
+        controls
+        preload="metadata"
+      >
+        <source src="nasil-kullanilir.mp4" type="video/mp4" />
+        Tarayıcınız video oynatmayı desteklemiyor.
+      </video>
+    </div>
+
+  </div>
+
+  <!-- Plyr JS CDN -->
+  <script src="https://cdn.plyr.io/3.7.8/plyr.polyfilled.js"></script>
+  <script>
+    const player = new Plyr('#player', {
+      controls: [
+        'play-large',
+        'play',
+        'rewind',
+        'fast-forward',
+        'progress',
+        'current-time',
+        'duration',
+        'mute',
+        'volume',
+        'captions',
+        'settings',
+        'fullscreen',
+      ],
+      settings: ['quality', 'speed'],
+      speed: { selected: 1, options: [0.5, 0.75, 1, 1.25, 1.5, 2] },
+      tooltips: { controls: true, seek: true },
+      keyboard: { focused: true, global: true },
+      i18n: {
+        restart: 'Yeniden başlat',
+        rewind: 'Geri al',
+        play: 'Oynat',
+        pause: 'Duraklat',
+        fastForward: 'İleri al',
+        seek: 'Konum',
+        seekLabel: '{currentTime} / {duration}',
+        played: 'Oynatıldı',
+        buffered: 'Yüklendi',
+        currentTime: 'Geçen süre',
+        duration: 'Süre',
+        volume: 'Ses',
+        mute: 'Sesi kapat',
+        unmute: 'Sesi aç',
+        enableCaptions: 'Altyazıyı aç',
+        disableCaptions: 'Altyazıyı kapat',
+        download: 'İndir',
+        enterFullscreen: 'Tam ekran',
+        exitFullscreen: 'Tam ekrandan çık',
+        frameTitle: '{title}',
+        captions: 'Altyazı',
+        settings: 'Ayarlar',
+        menuBack: 'Önceki menü',
+        speed: 'Hız',
+        normal: 'Normal',
+        quality: 'Kalite',
+        loop: 'Döngü',
+        start: 'Başlangıç',
+        end: 'Bitiş',
+        all: 'Tümü',
+        reset: 'Sıfırla',
+        disabled: 'Devre dışı',
+        enabled: 'Etkin',
+        advertisement: 'Reklam',
+        qualityBadge: { 2160: '4K', 1440: 'HD', 1080: 'HD', 720: 'HD', 576: 'SD', 480: 'SD' },
+      },
+    });
+  </script>
+</body>
+</html>
